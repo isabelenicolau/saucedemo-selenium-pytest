@@ -20,3 +20,6 @@ dist/
 # Configurações locais
 *.log
 *.tmp
+
+reports/
+screenshots/
