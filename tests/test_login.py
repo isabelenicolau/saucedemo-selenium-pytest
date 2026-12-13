@@ -2,16 +2,16 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from pages.login_page import LoginPage
+from pages.inventory_page import InventoryPage
 
 def test_login_sucesso(driver, base_url):
     login_page = LoginPage(driver)
+    inventory_page = InventoryPage(driver)
+
     login_page.abrir(base_url)
     login_page.fazer_login('standard_user', 'secret_sauce')
 
-    wait = WebDriverWait(driver, 10)
-    wait.until(EC.url_contains("inventory.html"))
-    titulo = wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, "[data-test='title']")))
-    assert titulo.text == 'Products'
+    assert inventory_page.obter_titulo(driver) == 'Products'
        
 def test_login_senha_invalida(driver, base_url):
     login_page = LoginPage(driver)

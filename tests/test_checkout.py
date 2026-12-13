@@ -1,48 +1,31 @@
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
+from pages.login_page import LoginPage
+from pages.inventory_page import InventoryPage
+from pages.cart_page import CartPage
+from pages.checkout_page import CheckoutPage
+
 
 def test_compra_completa_sucesso(driver, base_url):
-    driver.get(base_url)
-    wait = WebDriverWait(driver, 10)
+    login_page = LoginPage(driver)
+    inventory_page = InventoryPage(driver)
+    cart_page = CartPage(driver)
+    checkout_page = CheckoutPage(driver)
 
-    wait.until(EC.visibility_of_element_located((By.ID, 'user-name'))).send_keys('standard_user')
-    driver.find_element(By.ID,'password').send_keys('secret_sauce')
-    driver.find_element(By.ID, 'login-button').click()
+    login_page.abrir(base_url)
+    login_page.fazer_login('standard_user', 'secret_sauce')
+    assert inventory_page.obter_titulo(driver) == 'Products'
     
-    wait.until(EC.url_contains('inventory.html'))
-    titulo = wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, "[data-test='title']")))    
-    assert titulo.text == 'Products'
+    inventory_page.adicionar_produto('sauce-labs-backpack')
+    inventory_page.adicionar_produto('sauce-labs-bolt-t-shirt')
+    inventory_page.adicionar_produto('sauce-labs-onesie')
+    inventory_page.abrir_carrinho()
+    assert cart_page.obter_titulo() == 'Your Cart'
 
-    driver.find_element(By.ID, 'add-to-cart-sauce-labs-backpack').click()
-    driver.find_element(By.ID, 'add-to-cart-sauce-labs-bolt-t-shirt').click()
-    driver.find_element(By.ID, 'add-to-cart-sauce-labs-onesie').click()
-    driver.find_element(By.ID, 'add-to-cart-sauce-labs-bike-light').click()
-    driver.find_element(By.ID, 'add-to-cart-sauce-labs-fleece-jacket').click()
-    driver.find_element(By.ID, 'add-to-cart-test.allthethings()-t-shirt-(red)').click()
-    driver.find_element(By.CSS_SELECTOR, "[data-test='shopping-cart-link']").click()
+    cart_page.ir_para_checkout()
+    assert checkout_page.obter_titulo('checkout-step-one.html') == 'Checkout: Your Information'
 
-    wait.until(EC.url_contains('cart.html'))
-    titulo = wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, "[data-test='title']")))
-    assert titulo.text == 'Your Cart'
-
-    driver.find_element(By.ID, 'checkout').click()
-
-    wait.until(EC.url_contains('checkout-step-one.html'))
-    titulo = wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, "[data-test='title']")))
-    assert titulo.text == 'Checkout: Your Information'
-
-    driver.find_element(By.ID, 'first-name').send_keys('standard')
-    driver.find_element(By.ID, 'last-name').send_keys('user')
-    driver.find_element(By.ID, 'postal-code').send_keys('19144752')
-    driver.find_element(By.CSS_SELECTOR, "[data-test='continue']").click()
-
-    wait.until(EC.url_contains('checkout-step-two.html'))
-    titulo = wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, "[data-test='title']")))
-    assert titulo.text == 'Checkout: Overview'
-
-    driver.find_element(By.CSS_SELECTOR, "[class='btn btn_action btn_medium cart_button']").click()
-    titulo = wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, "[data-test='title']")))
-    assert titulo.text == 'Checkout: Complete!'
-
+    checkout_page.preencher_informacoes('standard', 'user', '19144752')
+    assert checkout_page.obter_titulo('checkout-step-two.html') == 'Checkout: Overview'
+    
+    checkout_page.finalizar_compra()
+    assert checkout_page.obter_titulo('checkout-complete.html') == 'Checkout: Complete!'
     
