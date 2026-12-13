@@ -1,0 +1,22 @@
+# Ambiente virtual
+venv/
+.env/
+.venv/
+
+# Cache do Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Diretórios de build
+build/
+dist/
+*.egg-info/
+
+# Cache do pytest
+.pytest_cache/
+
+# Configurações locais
+*.log
+*.tmp
