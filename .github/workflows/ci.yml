@@ -1,0 +1,40 @@
+name: Testes Automatizados E2E
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  testes-e2e:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar código do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          cache: "pip"
+
+      - name: Instalar dependências
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Executar testes com Pytest
+        run: pytest
+
+      - name: Salvar relatório HTML e evidências
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-testes-e2e
+          path: |
+            reports/
+            screenshots/
+          if-no-files-found: ignore
